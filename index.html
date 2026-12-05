@@ -1,0 +1,259 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f5c46"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Salary Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* layout: a khata (ledger) — summary band, then entry + dated register beside the savings plan; one column on phones */
+:root{--bg:#eef3f0;--card:#fff;--ink:#14231d;--muted:#566a61;--line:#d3dfd8;--green:#0f5c46;--on-green:#f2faf6;--soft:#dcece4;--red:#a82c3b;--gold:#e3b23c;
+--in:#0f7a4f;--head:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1713;--card:#16231d;--ink:#e6f0ea;--muted:#9db3a8;--line:#2a3d34;--green:#5cc9a0;--on-green:#06261b;--soft:#1f3a2f;--red:#ff8b94;--gold:#e3b23c;--in:#5fd6a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1713;--card:#16231d;--ink:#e6f0ea;--muted:#9db3a8;--line:#2a3d34;--green:#5cc9a0;--on-green:#06261b;--soft:#1f3a2f;--red:#ff8b94;--gold:#e3b23c;--in:#5fd6a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--head);margin:0;line-height:1.3;font-weight:700}
+h1{font-size:1.6rem;color:var(--green)}h2{font-size:1.1rem}
+p{margin:0}.muted{color:var(--muted);font-size:.9rem}
+bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.months{display:flex;align-items:center;gap:8px}.months strong{min-width:8.5em;text-align:center}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 14px}
+button.primary{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+button.link{border:0;background:none;padding:2px 8px;color:var(--green)}
+button.danger{color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--muted);min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.summary{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.summary .big{font-size:2.3rem;font-weight:700;line-height:1.5}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-top:1px solid color-mix(in srgb,var(--on-green) 30%,transparent);padding-top:10px}
+.figs div{display:flex;flex-direction:column;font-size:.85rem}.figs bdi{font-size:1.15rem;font-weight:700}
+.meter{height:10px;border-radius:9px;background:color-mix(in srgb,var(--on-green) 22%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.day{display:flex;justify-content:space-between;gap:8px;background:var(--soft);border-radius:6px;padding:2px 10px;font-size:.9rem;font-weight:700}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.item .d{overflow-wrap:anywhere}.item .a{color:var(--red);font-weight:700;text-align:right}.item .a.in{color:var(--in)}.item .b{text-align:right}
+.item .acts{display:flex;justify-content:flex-end}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.kv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.notice{background:var(--soft);border-radius:8px;padding:8px 12px}
+.neg{color:var(--red)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}.types button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+@media (max-width:760px){th,td{padding:6px 3px;font-size:.78rem}th button.link,td button.link{padding:0;font-size:.78rem}.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}}
+</style>
+<div class="wrap" lang="en">
+<header>
+  <div><h1>Salary Ledger</h1><p class="muted" id="status" role="status">Opening your records…</p></div>
+  <div class="months"><button id="prev" aria-label="Previous month">←</button><strong id="mname"></strong><button id="next" aria-label="Next month">→</button></div>
+</header>
+<div class="notice row" id="demoBar" hidden><span>This is <b>sample data</b>, not your own record. Nothing here is saved.</span><button id="demoOff" class="primary">Close sample</button></div>
+<div class="notice row" id="startBar" hidden><span>To begin, enter your monthly salary, then record each deposit and expense.</span><button id="demoOn">View a sample first</button></div>
+
+<section class="summary" aria-live="polite">
+  <div><p id="bigLabel">Remaining balance</p><p class="big" id="left"></p><p id="daily"></p></div>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="figs">
+    <div><span>Monthly salary</span><bdi id="fSal"></bdi></div>
+    <div><span>Deposits received</span><bdi id="fDep"></bdi></div>
+    <div><span>Expenses and withdrawals</span><bdi id="fSpent"></bdi></div>
+    <div><span>Money remaining</span><bdi id="fPct"></bdi></div>
+  </div>
+</section>
+
+<div class="cols">
+<div class="col">
+  <section>
+    <h2 id="formTitle">New transaction</h2>
+    <form id="exp" class="grid2" novalidate>
+      <div class="full types" role="group" aria-label="Transaction type"><button type="button" data-t="out" aria-pressed="true">Expense / Withdrawal</button><button type="button" data-t="in" aria-pressed="false">Deposit (money in)</button></div>
+      <label class="full">Amount (Rs)<input id="amt" inputmode="decimal" autocomplete="off" placeholder="500"></label>
+      <label>Date<input id="date" type="date"></label>
+      <label>Time<input id="time" type="time"></label>
+      <label class="full"><span id="descLabel">Where was it spent?</span><input id="desc" maxlength="120" autocomplete="off"></label>
+      <label class="full">Category<select id="cat"></select></label>
+      <div class="full row"><button class="primary" id="save">Save transaction</button><button type="button" id="cancel" hidden>Cancel</button><span class="muted" id="msg" role="status"></span></div>
+    </form>
+  </section>
+  <section>
+    <h2>Daily statement</h2>
+    <input id="search" placeholder="Search by description or category" aria-label="Search transactions">
+    <div id="list"></div>
+  </section>
+</div>
+<div class="col">
+  <section>
+    <h2>Monthly salary</h2>
+    <form id="plan" class="grid2" novalidate>
+      <label class="full">Salary (Rs)<input id="salary" inputmode="decimal" autocomplete="off" placeholder="30000"></label>
+      <div class="full row"><button class="primary" id="savePlan">Save salary</button><span class="muted" id="pmsg" role="status"></span></div>
+    </form>
+    <p class="muted" id="planOut"></p>
+  </section>
+  <section><h2>Where most money goes</h2><div id="top"></div><div id="cats"></div></section>
+</div>
+</div>
+<section>
+  <h2>Monthly history</h2>
+  <div class="scroll" id="hist"></div>
+  <div class="row"><button id="csv" hidden>Download full record (CSV)</button><span class="muted" id="cmsg" role="status"></span></div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const CATS={out:["Food and groceries","House rent","Utility bills","Transport and fuel","Health","Education","Shopping","Mobile and internet","Entertainment","Loan or instalment","Cash withdrawal","Other"],in:["Cash received","Bank transfer","Business or extra work","Loan received","Gift","Other income"]};
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const mLabel=m=>MN[+m.slice(5)-1]+" "+m.slice(0,4);
+const shift=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+const dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const money=n=>(n<0?"-":"")+"Rs "+Math.abs(Math.round(n)).toLocaleString("en-US");
+const M=n=>"<bdi>"+money(n)+"</bdi>";
+const nowTime=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const t12=t=>t?(+t.slice(0,2)%12||12)+":"+t.slice(3)+(+t.slice(0,2)<12?" AM":" PM"):"";
+const stamp=e=>e.date+" "+(e.time||"");
+const sum=a=>a.reduce((x,e)=>x+(+e.amt||0),0);
+function num(s){s=String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,٬\s]/g,"").replace("٫",".");if(s==="")return 0;const n=Number(s);return isFinite(n)&&n>=0&&n<1e12?n:NaN}
+
+let months={},real=null,demo=false,view=today().slice(0,7),editing=null,ready=false,store=null,dl=null,planDirty=false,armed=null;
+const blank=m=>({month:m,expenses:[]});
+const list=d=>d&&Array.isArray(d.expenses)?d.expenses:[];
+function info(m){
+  const d=months[m]||blank(m);
+  const prior=Object.keys(months).filter(k=>k<m&&months[k].salary!=null).sort().pop();
+  const own=d.salary!=null,src=own?d:(prior?months[prior]:{});
+  const salary=+src.salary||0,extra=own?+d.extra||0:0;
+  const ex=list(d),spent=sum(ex.filter(e=>e.type!=="in")),dep=sum(ex.filter(e=>e.type==="in"))+extra,inc=salary+dep;
+  return{salary,extra,dep,inc,spent,ex,left:inc-spent,inherited:!own&&!!prior};
+}
+/* writes: one at a time per month */
+const chains={},pending={};
+function put(m,doc){
+  months={...months,[m]:doc};
+  if(demo)return Promise.resolve();
+  pending[m]=(pending[m]||0)+1;
+  const p=(chains[m]||Promise.resolve()).catch(()=>{}).then(()=>store.write(m,doc)).finally(()=>pending[m]--);
+  chains[m]=p;return p;
+}
+function docFor(m){const i=info(m);return{month:m,salary:i.salary,extra:i.extra,expenses:i.ex.slice()}}
+function ensure(m){const d=months[m];if(d&&d.salary!=null)return docFor(m);const i=info(m);const o={month:m,expenses:i.ex.slice()};if(i.inherited){o.salary=i.salary;o.extra=0}return o}
+const FAIL="Could not save. Check your connection and try again.";
+function track(ps,el,ok){el.textContent="Saving…";Promise.all(ps).then(()=>el.textContent=ok,()=>{el.textContent=FAIL})}
+
+function render(){
+  const i=info(view),now=today(),cur=now.slice(0,7),pct=i.inc?Math.max(0,i.left)/i.inc*100:0;
+  $("mname").textContent=mLabel(view);
+  $("bigLabel").textContent=view<cur?"Closing balance for this month":"Remaining balance";
+  $("left").innerHTML=M(i.left);
+  $("fSal").textContent=money(i.salary);$("fDep").textContent=money(i.dep);$("fSpent").textContent=money(i.spent);$("fPct").textContent=Math.round(pct)+"%";
+  $("meter").style.width=(i.inc?Math.min(100,i.spent/i.inc*100):0)+"%";
+  const rem=view===cur?dim(view)-+now.slice(8)+1:view>cur?dim(view):0;
+  $("daily").innerHTML=!i.inc?"Enter your salary to see your remaining balance.":i.left<0?"Spending exceeds available money by "+M(-i.left)+".":Math.round(i.spent/i.inc*100)+"% of available money has been spent.";
+  if(!planDirty)$("salary").value=i.salary||"";
+  $("planOut").textContent=i.inherited?"Salary is carried over from an earlier month. Edit and save if it has changed.":"";
+  let bal=i.salary+i.extra;
+  const all=i.ex.slice().sort((a,b)=>stamp(a).localeCompare(stamp(b))).map(e=>{bal+=e.type==="in"?+e.amt:-e.amt;return{...e,bal}});
+  const q=$("search").value.trim().toLowerCase();
+  const ex=all.filter(e=>!q||(e.desc+" "+e.cat).toLowerCase().includes(q)).reverse();
+  const days={};ex.forEach(e=>(days[e.date]=days[e.date]||[]).push(e));
+  const rows=Object.keys(days).map(d=>{const a=all.filter(e=>e.date===d);
+    return'<div class="day"><span>'+WD[new Date(d+"T12:00").getDay()].slice(0,3)+", "+ +d.slice(8)+" "+MN[+d.slice(5,7)-1].slice(0,3)+"</span><span>In "+M(sum(a.filter(e=>e.type==="in")))+" · Out "+M(sum(a.filter(e=>e.type!=="in")))+"</span></div>"+days[d].map(e=>'<div class="item"><span class="d">'+esc(e.desc)+'</span><span class="a'+(e.type==="in"?" in":"")+'">'+(e.type==="in"?"+ ":"− ")+M(+e.amt)+'</span><span class="muted">'+[t12(e.time),esc(e.cat)].filter(Boolean).join(" · ")+'</span><span class="muted b">Balance '+M(e.bal)+'</span><span></span><span class="acts"><button class="link" data-edit="'+esc(e.id)+'">Edit</button><button class="link danger" data-del="'+esc(e.id)+'">'+(armed===e.id?"Confirm delete?":"Delete")+"</button></span></div>").join("")}).join("");
+  const open=!q&&i.salary+i.extra?'<div class="item"><span class="d">Salary'+(i.extra?" and extra income":"")+'</span><span class="a in">+ '+M(i.salary+i.extra)+'</span><span class="muted">Opening amount</span><span class="muted b">Balance '+M(i.salary+i.extra)+"</span></div>":"";
+  $("list").innerHTML=(rows||'<p class="muted">'+(q?"No transaction matches this search.":"No transactions recorded this month.")+"</p>")+open;
+  const by={};i.ex.filter(e=>e.type!=="in").forEach(e=>by[e.cat]=(by[e.cat]||0)+ +e.amt);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML=top.length?top.map(([c,v])=>'<div><div class="kv"><span>'+esc(c)+' <span class="muted">'+Math.round(v/i.spent*100)+"%</span></span>"+M(v)+'</div><div class="bar"><i style="width:'+v/top[0][1]*100+'%"></i></div></div>').join(""):'<p class="muted">Your expense categories will appear here.</p>';
+  const big=i.ex.filter(e=>e.type!=="in").sort((a,b)=>b.amt-a.amt)[0];
+  $("top").innerHTML=big?'<p class="notice">Highest category: <b>'+esc(top[0][0])+"</b> ("+M(top[0][1])+")<br>Largest single expense: <b>"+esc(big.desc)+"</b> ("+M(+big.amt)+", "+ +big.date.slice(8)+" "+MN[+big.date.slice(5,7)-1]+")</p>":"";
+  const keys=Object.keys(months).sort().reverse();let total=0;
+  const h=keys.map(k=>{const x=info(k);total+=x.left;return'<tr><td><button class="link" data-m="'+esc(k)+'">'+MN[+k.slice(5)-1].slice(0,3)+" "+k.slice(0,4)+"</button></td><td>"+M(x.inc)+"</td><td>"+M(x.spent)+'</td><td class="'+(x.left<0?"neg":"")+'">'+M(x.left)+"</td></tr>"}).join("");
+  $("hist").innerHTML=keys.length?"<table><thead><tr><th>Month</th><th>Money in</th><th>Money out</th><th>Balance</th></tr></thead><tbody>"+h+'<tr><th colspan="3">Total balance, all months</th><th>'+M(total)+"</th></tr></tbody></table>":'<p class="muted">No history yet.</p>';
+  $("startBar").hidden=!(ready&&!demo&&!keys.length);$("demoBar").hidden=!demo;
+  $("csv").hidden=!(dl&&keys.length&&!demo);
+  ["save","savePlan"].forEach(id=>$(id).disabled=!ready);
+}
+let kind="out",dateTouched=false,timeTouched=false;
+function setKind(k,c){kind=k;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k));
+  $("descLabel").textContent=k==="in"?"Where did the money come from?":"Where was it spent?";
+  $("desc").placeholder=k==="in"?"e.g. Received from a friend":"e.g. Vegetables and milk";
+  $("cat").innerHTML=CATS[k].map(x=>"<option>"+x+"</option>").join("");if(c&&CATS[k].includes(c))$("cat").value=c}
+function resetForm(){editing=null;$("amt").value="";$("desc").value="";$("formTitle").textContent="New transaction";$("save").textContent="Save transaction";$("cancel").hidden=true;dateTouched=timeTouched=false;setDate()}
+function setDate(){if(editing)return;const n=today();if(!dateTouched)$("date").value=n.startsWith(view)?n:view+"-01";if(!timeTouched)$("time").value=nowTime()}
+function go(m){view=m;planDirty=false;armed=null;resetForm();$("msg").textContent="";$("pmsg").textContent="";render()}
+$("prev").onclick=()=>go(shift(view,-1));$("next").onclick=()=>go(shift(view,1));
+$("date").oninput=()=>dateTouched=true;$("time").oninput=()=>timeTouched=true;
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setKind(b.dataset.t));setInterval(setDate,30000);
+$("search").oninput=render;$("cancel").onclick=resetForm;
+setKind("out");
+$("plan").oninput=()=>planDirty=true;
+$("plan").onsubmit=e=>{e.preventDefault();if(!ready)return;
+  const s=num($("salary").value),el=$("pmsg");
+  if(isNaN(s)||!s)return el.textContent="Enter your monthly salary, for example 30000.";
+  const i=info(view),p=put(view,{month:view,salary:s,extra:i.extra,expenses:i.ex.slice()});planDirty=false;track([p],el,"Saved");render()};
+$("exp").onsubmit=e=>{e.preventDefault();if(!ready)return;setDate();
+  const a=num($("amt").value),d=$("date").value,t=$("desc").value.trim(),el=$("msg");
+  if(!a||isNaN(a))return el.textContent="Enter a valid amount.";
+  if(!/^\d{4}-\d\d-\d\d$/.test(d))return el.textContent="Select a date.";
+  if(!t)return el.textContent="Enter a short description.";
+  const m=d.slice(0,7),item={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:kind,date:d,time:$("time").value,desc:t,amt:a,cat:$("cat").value},ps=[];
+  if(editing&&editing.month!==m){const o=ensure(editing.month);o.expenses=o.expenses.filter(x=>x.id!==item.id);ps.push(put(editing.month,o))}
+  const n=ensure(m);n.expenses=n.expenses.filter(x=>x.id!==item.id).concat(item);ps.push(put(m,n));
+  if(m!==view){view=m;planDirty=false}
+  resetForm();track(ps,el,"Transaction saved");render()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b||!ready)return;
+  const id=b.dataset.edit||b.dataset.del,x=info(view).ex.find(v=>v.id===id);if(!x)return;
+  if(b.dataset.edit){editing={id,month:view};$("amt").value=x.amt;$("date").value=x.date;$("time").value=x.time||"";$("desc").value=x.desc;setKind(x.type==="in"?"in":"out",x.cat);$("formTitle").textContent="Edit transaction";$("save").textContent="Save changes";$("cancel").hidden=false;$("exp").scrollIntoView({block:"center"});$("amt").focus()}
+  else if(armed!==id){armed=id;render()}
+  else{armed=null;if(editing&&editing.id===id)resetForm();const o=ensure(view);o.expenses=o.expenses.filter(v=>v.id!==id);track([put(view,o)],$("msg"),"Transaction deleted");render()}};
+$("hist").onclick=e=>{const b=e.target.closest("[data-m]");if(b){go(b.dataset.m);scrollTo(0,0)}};
+$("demoOn").onclick=()=>{real=months;demo=true;const m=today().slice(0,7),d=+today().slice(8);
+  const E=(day,time,type,desc,amt,cat)=>({id:"s"+day+time.replace(":",""),date:m+"-"+pad(day),time,type,desc,amt,cat});
+  months={[m]:{month:m,salary:30000,extra:0,expenses:[E(1,"10:15","out","Share of house rent",8000,"House rent"),E(Math.max(1,d-1),"18:40","out","Groceries",1000,"Food and groceries"),E(d,"09:05","out","Petrol",500,"Transport and fuel"),E(d,"14:30","in","Received from a friend",1000,"Cash received")]}};go(m)};
+$("demoOff").onclick=()=>{demo=false;months=real;go(today().slice(0,7))};
+$("csv").onclick=async()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const r=[["Date","Time","Type","Description","Category","Amount"]];Object.keys(months).sort().forEach(k=>list(months[k]).slice().sort((a,b)=>stamp(a).localeCompare(stamp(b))).forEach(e=>r.push([e.date,e.time||"",e.type==="in"?"Deposit":"Expense/Withdrawal",e.desc,e.cat,e.amt])));
+  r.push([],["Month","Salary","Deposits","Money out","Balance"]);Object.keys(months).sort().forEach(k=>{const x=info(k);r.push([k,x.salary,x.dep,x.spent,x.left])});
+  try{await dl.save({filename:"salary-ledger.csv",data:"﻿"+r.map(x=>x.map(v=>typeof v==="number"?v:q(v)).join(",")).join("\n")});$("cmsg").textContent="File saved"}catch(e){$("cmsg").textContent=e&&e.code==="declined"?"":"The file could not be downloaded."}};
+
+function localStore(){
+  const K="hisab-kitab-v1";let ok=true,data={};
+  try{data=JSON.parse(localStorage.getItem(K))||{};localStorage.setItem(K,JSON.stringify(data))}catch(e){ok=false}
+  months=data;ready=true;
+  store={write:async(m,doc)=>{if(!ok)return;data[m]=doc;localStorage.setItem(K,JSON.stringify(data))}};
+  $("status").textContent=ok?"Records are saved in this browser only.":"Warning: records cannot be saved here and will be lost when the page closes.";
+  render();
+}
+async function boot(){
+  render();
+  if(!window.claude?.use){dl={save:async f=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([f.data],{type:"text/csv"}));l.download=f.filename;l.click()}};return localStore()}
+  claude.use("downloads").then(d=>{dl=d;render()});
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  const uid=db&&user?await user.id():null;
+  if(!db||!uid)return localStore();
+  const col=db.collection("data/users/"+uid);
+  store={write:(m,doc)=>col.doc(m).set(doc)};
+  const slow=setTimeout(()=>$("status").textContent="Your records cannot be reached yet. Check your connection.",10000);
+  col.onSnapshot(s=>{
+    if(!ready&&s.metadata.fromCache)return;
+    clearTimeout(slow);
+    const cur=demo?real:months,n={};
+    s.docs.forEach(d=>{if(/^\d{4}-\d\d$/.test(d.id))n[d.id]=d.data()});
+    Object.keys(pending).forEach(m=>{if(pending[m]&&cur[m])n[m]=cur[m]});
+    if(demo)real=n;else months=n;
+    ready=true;$("status").textContent="Your records are saved privately to your account.";render();
+  },()=>{clearTimeout(slow);ready=false;$("status").textContent="Records could not be opened. Please reopen the page.";render()});
+}
+setDate();boot();
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")</script></body></html>
